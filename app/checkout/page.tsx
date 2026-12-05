@@ -1,0 +1,274 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowRight } from 'lucide-react'
+import { WhatsAppIcon } from '@/components/icons/whatsapp-icon'
+import { useCart } from '@/lib/cart'
+import { formatKES } from '@/lib/format'
+import { formatSize } from '@/lib/products'
+import { buildOrderMessage, whatsappLink, type OrderCustomer } from '@/lib/whatsapp'
+import { PageHeader } from '@/components/shared/page-header'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+
+export default function CheckoutPage() {
+  const router = useRouter()
+  const { lines, subtotal, itemCount, lineCount, hydrated, clear } = useCart()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formData, setFormData] = useState<OrderCustomer>({
+    fullName: '',
+    phone: '',
+    email: '',
+    location: '',
+    instructions: '',
+  })
+
+  if (!hydrated) {
+    return (
+      <div className="container-page py-12">
+        <PageHeader
+          eyebrow="Checkout"
+          title="Complete Your Order"
+          breadcrumbs={[
+            { name: 'Cart', href: '/cart' },
+            { name: 'Checkout', href: '/checkout' },
+          ]}
+        />
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    )
+  }
+
+  if (lineCount === 0) {
+    router.push('/cart')
+    return null
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+
+    // Validate required fields
+    if (!formData.fullName.trim() || !formData.phone.trim() || !formData.location.trim()) {
+      toast.error('Please fill in all required fields')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Generate WhatsApp message
+    const message = buildOrderMessage(lines, formData)
+    const whatsappUrl = whatsappLink(message)
+
+    // Open WhatsApp
+    window.open(whatsappUrl, '_blank')
+
+    toast.success('Order prepared for WhatsApp', {
+      description: 'Please press Send in WhatsApp to submit your order.',
+      duration: 5000,
+    })
+
+    setIsSubmitting(false)
+
+    // Optionally clear cart after user confirms
+    // clear()
+    // router.push('/')
+  }
+
+  const handleInputChange = (field: keyof OrderCustomer, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Checkout"
+        title="Complete Your Order"
+        breadcrumbs={[
+          { name: 'Cart', href: '/cart' },
+          { name: 'Checkout', href: '/checkout' },
+        ]}
+      />
+
+      <div className="container-page py-8 md:py-12">
+        <div className="grid gap-8 lg:grid-cols-12">
+          {/* Checkout Form */}
+          <div className="lg:col-span-7">
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <div className="rounded-lg border bg-card p-6">
+                <h2 className="font-display text-xl font-medium">Customer Information</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Please provide your details so we can confirm your order and arrange delivery.
+                </p>
+
+                <div className="mt-6 space-y-5">
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName">
+                      Full Name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="fullName"
+                      type="text"
+                      required
+                      value={formData.fullName}
+                      onChange={(e) => handleInputChange('fullName', e.target.value)}
+                      placeholder="Enter your full name"
+                      className="h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">
+                      Phone Number <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      required
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      placeholder="e.g. 0712 345 678"
+                      className="h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address (Optional)</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      placeholder="your@email.com"
+                      className="h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="location">
+                      Delivery Location <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="location"
+                      type="text"
+                      required
+                      value={formData.location}
+                      onChange={(e) => handleInputChange('location', e.target.value)}
+                      placeholder="e.g. Westlands, Nairobi"
+                      className="h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="instructions">Additional Instructions (Optional)</Label>
+                    <Textarea
+                      id="instructions"
+                      value={formData.instructions}
+                      onChange={(e) => handleInputChange('instructions', e.target.value)}
+                      placeholder="Any special requirements or questions..."
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-white transition-colors hover:bg-secondary shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? (
+                  'Preparing order...'
+                ) : (
+                  <>
+                    <WhatsAppIcon className="size-4" />
+                    Send Order on WhatsApp
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
+              </button>
+
+              <p className="text-center text-sm text-muted-foreground">
+                After clicking, WhatsApp will open with your order details. Please press Send in WhatsApp to submit your order.
+              </p>
+            </form>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-5">
+            <div className="sticky top-24 space-y-6">
+              <div className="rounded-lg border bg-card p-6">
+                <h2 className="font-display text-xl font-medium">Order Summary</h2>
+
+                <div className="mt-6 space-y-4">
+                  {lines.map((line) => (
+                    <div key={line.key} className="flex gap-3">
+                      <div className="flex-1 space-y-1">
+                        <p className="text-sm font-medium">{line.product.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatSize(line.product)} · {line.quantity} {line.quantity === 1 ? 'box' : 'boxes'}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        {line.lineTotal != null ? (
+                          <p className="text-sm font-medium tabular-nums">
+                            {formatKES(line.lineTotal)}
+                          </p>
+                        ) : (
+                          <p className="text-xs italic text-muted-foreground">
+                            Price on request
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 space-y-3 border-t pt-6">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      {itemCount} item{itemCount !== 1 ? 's' : ''}
+                    </span>
+                    <span className="font-medium tabular-nums">{formatKES(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Delivery</span>
+                    <span className="font-medium">To be confirmed</span>
+                  </div>
+                  <div className="flex justify-between text-base font-medium border-t pt-3">
+                    <span>Total</span>
+                    <span className="tabular-nums">{formatKES(subtotal)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border bg-muted/60 p-6">
+                <h3 className="font-display text-sm font-medium">What happens next?</h3>
+                <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
+                  <li className="flex gap-2">
+                    <span className="font-medium text-foreground">1.</span>
+                    Submit your order on WhatsApp
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-medium text-foreground">2.</span>
+                    Our team confirms availability
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-medium text-foreground">3.</span>
+                    We confirm delivery charges
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-medium text-foreground">4.</span>
+                    Arrange payment and delivery
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}

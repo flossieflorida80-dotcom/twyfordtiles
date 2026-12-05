@@ -21,7 +21,7 @@ export default function CategoriesPage() {
       />
 
       <div className="container-page py-8 md:py-12">
-        <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-3">
           {categories.map((category) => {
             const productCount = getProductsByCategory(category.slug).length
             return (

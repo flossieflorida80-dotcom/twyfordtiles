@@ -158,7 +158,7 @@ async function ShopContent({
             <p className="mb-6 text-sm text-muted-foreground">
               Showing {filteredProducts.length} tile{filteredProducts.length !== 1 ? 's' : ''}
             </p>
-            <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-3 xl:grid-cols-4">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

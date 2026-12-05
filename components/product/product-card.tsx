@@ -24,7 +24,7 @@ export function ProductPrice({ product, className }: { product: Product; classNa
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const href = `/shop/${product.slug}`
   return (
-    <article className="group @container flex flex-col overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
+    <article className="group @container flex flex-col overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 min-w-0">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-muted" tabIndex={-1} aria-hidden="true">
         <Image
           src={product.images[0].src}

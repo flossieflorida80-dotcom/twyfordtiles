@@ -89,7 +89,7 @@ export default function Page() {
               </Link>
             }
           />
-          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-3">
             {categories.slice(0, 6).map((category) => (
               <Link
                 key={category.slug}
@@ -135,7 +135,7 @@ export default function Page() {
               </Link>
             }
           />
-          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-4">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} priority />
             ))}
@@ -150,7 +150,7 @@ export default function Page() {
             eyebrow="Shop by Room"
             title="Tiles for every space"
           />
-          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-4">
             {roomCategories.map((room) => (
               <Link
                 key={room.slug}

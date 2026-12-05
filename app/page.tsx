@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Check, Shield, Truck, Zap } from 'lucide-react'
+import { ArrowRight, Check, Shield, Truck, Zap, Phone } from 'lucide-react'
 import { ProductCard } from '@/components/product/product-card'
 import { SectionHeading } from '@/components/shared/page-header'
 import { HeroSlideshow } from '@/components/home/hero-slideshow'
@@ -69,6 +69,14 @@ export default function Page() {
               >
                 Shop Tiles
               </Link>
+              <a
+                href={siteConfig.contact.phoneHref}
+                aria-label="Call us"
+                className="inline-flex h-11 md:h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 md:px-8 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+              >
+                <Phone className="size-4" aria-hidden="true" />
+                Call Us
+              </a>
             </div>
           </div>
         </div>

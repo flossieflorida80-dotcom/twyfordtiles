@@ -17,7 +17,8 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with our team on WhatsApp"
-      className="group fixed right-4 bottom-4 z-30 flex items-center gap-3 focus-visible:outline-none sm:right-6 sm:bottom-6"
+      className="group fixed left-4 bottom-4 z-30 flex items-center gap-3 focus-visible:outline-none sm:right-6 sm:bottom-6 sm:left-auto"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <span
         role="tooltip"

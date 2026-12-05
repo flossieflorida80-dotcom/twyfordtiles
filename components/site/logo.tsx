@@ -6,10 +6,10 @@ export function Logo({ className, inverted = false }: { className?: string; inve
   return (
     <Link
       href="/"
-      className={cn('group inline-flex items-center gap-3', className)}
+      className={cn('group inline-flex items-center', className)}
       aria-label="Twyford Tiles Kenya — home"
     >
-      <div className="relative h-10 w-auto min-w-[120px]">
+      <div className="relative h-8 w-auto min-w-[100px] md:h-10 md:min-w-[120px]">
         <Image
           src="/logo images.png"
           alt="Twyford Tiles Kenya Logo"

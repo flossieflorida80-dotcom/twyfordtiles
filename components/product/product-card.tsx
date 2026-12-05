@@ -33,6 +33,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           priority={priority}
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          loading={priority ? undefined : "lazy"}
         />
         <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1.5 font-display text-xs font-medium tracking-wide text-foreground shadow-sm backdrop-blur-sm @[15rem]:top-4 @[15rem]:left-4 @[15rem]:px-4">
           {formatSize(product)}

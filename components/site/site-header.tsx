@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { Menu } from 'lucide-react'
+import { Menu, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon'
 import { Logo } from './logo'
@@ -24,7 +24,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80 shadow-sm">
-      <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
+      <div className="container-page flex h-14 items-center justify-between gap-3 md:h-16 lg:h-20">
         <Logo />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -53,27 +53,34 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={siteConfig.contact.phoneHref}
+            aria-label="Call us"
+            className="hidden md:inline-flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+          >
+            <Phone className="size-4" aria-hidden="true" />
+          </a>
           <SearchDialog />
           <CartLink />
           <a
             href={whatsappLink(DEFAULT_WHATSAPP_GREETING)}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-2 hidden h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-secondary md:inline-flex shadow-sm"
+            className="ml-2 hidden h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-secondary md:inline-flex shadow-sm lg:h-11 lg:px-5"
           >
             <WhatsAppIcon className="size-4" />
-            Order on WhatsApp
+            <span className="hidden lg:inline">Order on WhatsApp</span>
           </a>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
-              className="inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-muted lg:hidden"
+              className="inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-muted lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="size-5" aria-hidden="true" />
             </SheetTrigger>
             <SheetContent side="right" className="w-full max-w-sm gap-0 bg-white p-0">
-              <div className="flex h-16 items-center border-b px-5">
+              <div className="flex h-14 items-center border-b px-5">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <Logo />
               </div>
@@ -110,6 +117,13 @@ export function SiteHeader() {
                 </ul>
               </nav>
               <div className="flex flex-col gap-3 border-t bg-muted px-5 py-6">
+                <a
+                  href={siteConfig.contact.phoneHref}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+                >
+                  <Phone className="size-4" aria-hidden="true" />
+                  Call Us
+                </a>
                 <a
                   href={whatsappLink(DEFAULT_WHATSAPP_GREETING)}
                   target="_blank"

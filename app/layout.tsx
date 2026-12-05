@@ -5,6 +5,7 @@ import { AnnouncementBar } from '@/components/site/announcement-bar'
 import { SiteHeader } from '@/components/site/site-header'
 import { SiteFooter } from '@/components/site/site-footer'
 import { WhatsAppFloat } from '@/components/site/whatsapp-float'
+import { FloatingCart } from '@/components/site/floating-cart'
 import { LocalBusinessJsonLd } from '@/components/seo/json-ld'
 import { Toaster } from '@/components/ui/sonner'
 import { siteConfig } from '@/lib/site-config'
@@ -85,6 +86,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <WhatsAppFloat />
+        <FloatingCart />
         <Toaster position="top-center" richColors={false} />
         <LocalBusinessJsonLd />
         {process.env.NODE_ENV === 'production' && <Analytics />}

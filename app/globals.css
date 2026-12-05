@@ -72,15 +72,34 @@
   }
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: hidden;
+    min-width: 100vw;
   }
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+  @media (max-width: 640px) {
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      min-height: 48px;
+    }
   }
 }
 

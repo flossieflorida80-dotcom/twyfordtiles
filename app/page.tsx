@@ -3,6 +3,8 @@ import Image from 'next/image'
 import { ArrowRight, Check, Shield, Truck, Zap } from 'lucide-react'
 import { ProductCard } from '@/components/product/product-card'
 import { SectionHeading } from '@/components/shared/page-header'
+import { HeroSlideshow } from '@/components/home/hero-slideshow'
+import { CustomerReviews } from '@/components/home/customer-reviews'
 import { categories } from '@/lib/categories'
 import { getFeaturedProducts } from '@/lib/products'
 import { siteConfig, whatsappLink, DEFAULT_WHATSAPP_GREETING } from '@/lib/site-config'
@@ -44,35 +46,26 @@ export default function Page() {
     <>
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-primary text-white">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/hero-living.jpg"
-            alt="Modern living room with premium floor tiles"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover opacity-30"
-          />
-        </div>
-        <div className="relative container-page flex min-h-[85vh] items-center py-20 md:py-32">
-          <div className="max-w-3xl space-y-8">
-            <h1 className="font-display text-4xl font-medium tracking-tight text-balance md:text-6xl lg:text-7xl">
+        <HeroSlideshow />
+        <div className="relative container-page flex min-h-[60vh] md:min-h-[70vh] items-center py-12 md:py-20">
+          <div className="max-w-3xl space-y-6 md:space-y-8">
+            <h1 className="font-display text-3xl font-medium tracking-tight text-balance md:text-5xl lg:text-6xl">
               Transform Your Space with Timeless Elegance.
             </h1>
-            <p className="text-lg leading-relaxed text-white/90 md:text-xl">
+            <p className="text-base leading-relaxed text-white/90 md:text-lg">
               Discover premium ceramic and porcelain tiles designed to bring beauty, durability and sophistication to every space.
             </p>
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-3 md:gap-4">
               <Link
                 href="/shop"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-8 text-sm font-medium text-primary transition-colors hover:bg-white/90 shadow-lg"
+                className="inline-flex h-11 md:h-12 items-center justify-center gap-2 rounded-full bg-white px-6 md:px-8 text-sm font-medium text-primary transition-colors hover:bg-white/90 shadow-lg"
               >
                 Explore Our Collection
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/categories"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-8 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex h-11 md:h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 md:px-8 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
               >
                 Shop Tiles
               </Link>
@@ -96,12 +89,12 @@ export default function Page() {
               </Link>
             }
           />
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-3">
             {categories.slice(0, 6).map((category) => (
               <Link
                 key={category.slug}
                 href={`/categories/${category.slug}`}
-                className="group relative overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg min-w-0"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                   <Image
@@ -112,11 +105,11 @@ export default function Page() {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="font-display text-xl font-medium text-white group-hover:underline">
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <h3 className="font-display text-base md:text-xl font-medium text-white group-hover:underline leading-tight">
                       {category.name}
                     </h3>
-                    <p className="mt-2 text-sm text-white/80 line-clamp-2">
+                    <p className="mt-1 text-xs md:text-sm text-white/80 line-clamp-2 hidden sm:block">
                       {category.description}
                     </p>
                   </div>
@@ -142,7 +135,7 @@ export default function Page() {
               </Link>
             }
           />
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} priority />
             ))}
@@ -157,12 +150,12 @@ export default function Page() {
             eyebrow="Shop by Room"
             title="Tiles for every space"
           />
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
             {roomCategories.map((room) => (
               <Link
                 key={room.slug}
                 href={`/categories/${room.slug}`}
-                className="group relative overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:shadow-lg min-w-0"
               >
                 <div className="relative aspect-square overflow-hidden bg-muted">
                   <Image
@@ -173,8 +166,8 @@ export default function Page() {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="font-display text-xl font-medium text-white">
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <h3 className="font-display text-base md:text-xl font-medium text-white leading-tight">
                       {room.name}
                     </h3>
                   </div>
@@ -301,6 +294,9 @@ export default function Page() {
           </div>
         </div>
       </section>
+
+      {/* Customer Reviews */}
+      <CustomerReviews />
 
       {/* Why Choose Us */}
       <section className="py-16 md:py-24 bg-white">

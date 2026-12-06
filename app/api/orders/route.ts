@@ -97,28 +97,57 @@ export async function POST(request: NextRequest) {
     // Generate invoice PDF
     const pdfBytes = await generateInvoicePDF(orderData)
 
-    // Send order notification email to business
+    // Send order notification email to business with invoice attached
     const businessEmailHtml = generateBusinessEmailHTML(orderData)
+    let businessEmailSent = false
+    let businessEmailError = null
+
     try {
       const resend = getResendClient()
+      const fromEmail = process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke'
+      const toEmail = process.env.ORDER_RECEIVER_EMAIL || 'twyfordtilesltd@gmail.com'
+
+      console.log('Sending business email from:', fromEmail, 'to:', toEmail)
+
       await resend.emails.send({
-        from: process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke',
-        to: process.env.ORDER_RECEIVER_EMAIL || 'twyfordtilesltd@gmail.com',
+        from: fromEmail,
+        to: toEmail,
         subject: `New Twyford Tiles Order — ${orderNumber}`,
         html: businessEmailHtml,
+        attachments: [
+          {
+            filename: `Invoice-${invoiceNumber}.pdf`,
+            content: Buffer.from(pdfBytes),
+          },
+        ],
       })
-    } catch (emailError) {
+      businessEmailSent = true
+      console.log('Business email sent successfully')
+    } catch (emailError: any) {
+      businessEmailError = emailError
       console.error('Failed to send business email:', emailError)
+      console.error('Error details:', {
+        message: emailError.message,
+        response: emailError.response,
+        statusCode: emailError.statusCode,
+      })
       // Continue with order creation even if email fails
     }
 
     // Send confirmation email to customer if email provided
+    let customerEmailSent = false
+    let customerEmailError = null
+
     if (email) {
       const customerEmailHtml = generateCustomerEmailHTML(orderData)
       try {
         const resend = getResendClient()
+        const fromEmail = process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke'
+
+        console.log('Sending customer email from:', fromEmail, 'to:', email)
+
         await resend.emails.send({
-          from: process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke',
+          from: fromEmail,
           to: email,
           subject: `Order Confirmation — ${orderNumber}`,
           html: customerEmailHtml,
@@ -129,8 +158,16 @@ export async function POST(request: NextRequest) {
             },
           ],
         })
-      } catch (emailError) {
+        customerEmailSent = true
+        console.log('Customer email sent successfully')
+      } catch (emailError: any) {
+        customerEmailError = emailError
         console.error('Failed to send customer email:', emailError)
+        console.error('Error details:', {
+          message: emailError.message,
+          response: emailError.response,
+          statusCode: emailError.statusCode,
+        })
         // Continue with order creation even if email fails
       }
     }
@@ -141,6 +178,12 @@ export async function POST(request: NextRequest) {
       invoiceNumber,
       orderData,
       invoicePdf: pdfBytes.toString('base64'),
+      emailStatus: {
+        businessEmailSent,
+        businessEmailError: businessEmailError ? businessEmailError.message : null,
+        customerEmailSent,
+        customerEmailError: customerEmailError ? customerEmailError.message : null,
+      },
     })
   } catch (error) {
     console.error('Order submission error:', error)
@@ -155,87 +198,150 @@ function generateInvoicePDF(orderData: any): Promise<Uint8Array> {
   return new Promise((resolve) => {
     const doc = new jsPDF()
     const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
     const margin = 20
     let y = margin
 
-    // Add title
-    doc.setFontSize(24)
-    doc.setTextColor(18, 59, 99) // Navy color
-    doc.text('Twyford Tiles Kenya', margin, y)
-    y += 10
+    // Add header with navy background
+    doc.setFillColor(18, 59, 99)
+    doc.rect(0, 0, pageWidth, 40, 'F')
 
-    // Add invoice number and date
-    doc.setFontSize(12)
-    doc.setTextColor(100, 100, 100)
-    doc.text(`Invoice: ${orderData.invoiceNumber}`, margin, y)
-    y += 7
-    doc.text(`Order: ${orderData.orderNumber}`, margin, y)
-    y += 7
-    doc.text(`Date: ${new Date().toLocaleDateString()}`, margin, y)
-    y += 15
+    // Add company name in white
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(28)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Twyford Tiles Kenya', margin, 25)
 
-    // Add customer details
+    // Add invoice label
     doc.setFontSize(14)
-    doc.setTextColor(0, 0, 0)
+    doc.setFont('helvetica', 'normal')
+    doc.text('INVOICE', pageWidth - margin - 20, 25, { align: 'right' })
+
+    // Reset y position
+    y = 55
+
+    // Add invoice details box
+    doc.setDrawColor(18, 59, 99)
+    doc.setLineWidth(0.5)
+    doc.rect(margin, y, pageWidth - margin * 2, 35, 'D')
+
+    // Invoice details
+    doc.setTextColor(18, 59, 99)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Invoice Number:', margin + 5, y + 10)
+    doc.text('Order Number:', margin + 5, y + 20)
+    doc.text('Invoice Date:', margin + 5, y + 30)
+
+    doc.setTextColor(50, 50, 50)
+    doc.setFont('helvetica', 'normal')
+    doc.text(orderData.invoiceNumber, margin + 50, y + 10)
+    doc.text(orderData.orderNumber, margin + 50, y + 20)
+    doc.text(new Date().toLocaleDateString(), margin + 50, y + 30)
+
+    // Reset y
+    y = 100
+
+    // Add customer details section
+    doc.setTextColor(18, 59, 99)
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
     doc.text('Bill To:', margin, y)
-    y += 7
-    doc.setFontSize(11)
-    doc.setTextColor(100, 100, 100)
+    y += 8
+
+    doc.setTextColor(50, 50, 50)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
     doc.text(orderData.customer.fullName, margin, y)
-    y += 7
+    y += 6
     doc.text(orderData.customer.phone, margin, y)
-    y += 7
+    y += 6
     if (orderData.customer.email) {
       doc.text(orderData.customer.email, margin, y)
-      y += 7
+      y += 6
     }
     doc.text(orderData.customer.deliveryLocation, margin, y)
     y += 15
 
     // Add table header
     doc.setFillColor(18, 59, 99)
-    doc.rect(margin, y, pageWidth - margin * 2, 10, 'F')
+    doc.rect(margin, y, pageWidth - margin * 2, 12, 'F')
     doc.setTextColor(255, 255, 255)
     doc.setFontSize(10)
-    doc.text('Product', margin + 5, y + 7)
-    doc.text('Price', margin + 80, y + 7)
-    doc.text('Packs', margin + 120, y + 7)
-    doc.text('Total', margin + 150, y + 7)
-    y += 10
+    doc.setFont('helvetica', 'bold')
+    doc.text('Product', margin + 5, y + 8)
+    doc.text('Size', margin + 60, y + 8)
+    doc.text('Price/Pack', margin + 95, y + 8)
+    doc.text('Packs', margin + 135, y + 8)
+    doc.text('Pieces/Pack', margin + 155, y + 8)
+    doc.text('Total', pageWidth - margin - 5, y + 8, { align: 'right' })
+    y += 12
 
     // Add items
-    doc.setTextColor(0, 0, 0)
+    doc.setTextColor(50, 50, 50)
+    doc.setFont('helvetica', 'normal')
     orderData.items.forEach((item: any) => {
-      if (y > 250) {
+      if (y > pageHeight - 60) {
         doc.addPage()
         y = margin
+        // Add header on new page
+        doc.setFillColor(18, 59, 99)
+        doc.rect(0, 0, pageWidth, 40, 'F')
+        doc.setTextColor(255, 255, 255)
+        doc.setFontSize(28)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Twyford Tiles Kenya', margin, 25)
+        doc.setFontSize(14)
+        doc.setFont('helvetica', 'normal')
+        doc.text('INVOICE (CONTINUED)', pageWidth - margin - 20, 25, { align: 'right' })
+        y = 55
       }
-      doc.text(item.name.substring(0, 30), margin + 5, y + 7)
-      doc.text(`KES ${item.pricePerPack.toLocaleString()}`, margin + 80, y + 7)
-      doc.text(item.quantity.toString(), margin + 120, y + 7)
-      doc.text(`KES ${item.lineTotal.toLocaleString()}`, margin + 150, y + 7)
+
+      // Alternate row background
+      const rowIndex = orderData.items.indexOf(item)
+      if (rowIndex % 2 === 0) {
+        doc.setFillColor(249, 250, 251)
+        doc.rect(margin, y, pageWidth - margin * 2, 10, 'F')
+      }
+
+      doc.text(item.name.substring(0, 35), margin + 5, y + 7)
+      doc.text(item.dimensions, margin + 60, y + 7)
+      doc.text(`KES ${item.pricePerPack.toLocaleString()}`, margin + 95, y + 7)
+      doc.text(item.quantity.toString(), margin + 135, y + 7)
+      doc.text(item.piecesPerPack ? item.piecesPerPack.toString() : 'N/A', margin + 155, y + 7)
+      doc.text(`KES ${item.lineTotal.toLocaleString()}`, pageWidth - margin - 5, y + 7, { align: 'right' })
       y += 10
     })
 
-    // Add total
+    // Add total section
     y += 10
     doc.setDrawColor(18, 59, 99)
+    doc.setLineWidth(1)
     doc.line(margin, y, pageWidth - margin, y)
-    y += 10
-    doc.setFontSize(14)
+    y += 15
+
     doc.setTextColor(18, 59, 99)
-    doc.text(`Total: KES ${orderData.grandTotal.toLocaleString()}`, margin, y)
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Grand Total:', margin, y)
+    doc.text(`KES ${orderData.grandTotal.toLocaleString()}`, pageWidth - margin - 5, y, { align: 'right' })
 
     // Add footer
-    y += 30
-    doc.setFontSize(10)
+    y = pageHeight - 40
+    doc.setDrawColor(229, 231, 235)
+    doc.setLineWidth(0.5)
+    doc.line(margin, y, pageWidth - margin, y)
+    y += 10
+
     doc.setTextColor(100, 100, 100)
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
     doc.text('Thank you for your order!', margin, y)
-    y += 7
+    y += 6
     doc.text('Twyford Tiles Kenya', margin, y)
-    y += 7
+    y += 6
     doc.text('Phone: +254 135 370 940', margin, y)
-    y += 7
+    y += 6
     doc.text('Email: twyfordtilesltd@gmail.com', margin, y)
 
     resolve(doc.output('arraybuffer') as Uint8Array)

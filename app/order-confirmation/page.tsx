@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, Download, ShoppingBag, CheckCircle } from 'lucide-react'
+import { ArrowRight, Download, ShoppingBag, CheckCircle, FileText } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 
 function OrderConfirmationContent() {
@@ -10,6 +10,8 @@ function OrderConfirmationContent() {
   const searchParams = useSearchParams()
   const [orderNumber, setOrderNumber] = useState<string>('')
   const [invoiceNumber, setInvoiceNumber] = useState<string>('')
+  const [orderData, setOrderData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const orderNum = searchParams.get('orderNumber')
@@ -22,48 +24,169 @@ function OrderConfirmationContent() {
 
     setOrderNumber(orderNum)
     setInvoiceNumber(invoiceNum)
+
+    // Fetch order data
+    fetch(`/api/orders/${orderNum}`)
+      .then(res => res.json())
+      .then(data => {
+        setOrderData(data)
+        setLoading(false)
+      })
+      .catch(err => {
+        console.error('Failed to fetch order:', err)
+        setLoading(false)
+      })
   }, [searchParams, router])
 
   const handleDownloadInvoice = () => {
-    // Generate a simple invoice PDF
+    if (!orderData) return
+
     const doc = new jsPDF()
     const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
     const margin = 20
     let y = margin
 
-    // Add title
-    doc.setFontSize(24)
+    // Add header with navy background
+    doc.setFillColor(18, 59, 99)
+    doc.rect(0, 0, pageWidth, 40, 'F')
+
+    // Add company name in white
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(28)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Twyford Tiles Kenya', margin, 25)
+
+    // Add invoice label
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'normal')
+    doc.text('INVOICE', pageWidth - margin - 20, 25, { align: 'right' })
+
+    // Reset y position
+    y = 55
+
+    // Add invoice details box
+    doc.setDrawColor(18, 59, 99)
+    doc.setLineWidth(0.5)
+    doc.rect(margin, y, pageWidth - margin * 2, 35, 'D')
+
+    // Invoice details
     doc.setTextColor(18, 59, 99)
-    doc.text('Twyford Tiles Kenya', margin, y)
-    y += 10
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Invoice Number:', margin + 5, y + 10)
+    doc.text('Order Number:', margin + 5, y + 20)
+    doc.text('Invoice Date:', margin + 5, y + 30)
 
-    // Add invoice number and date
-    doc.setFontSize(12)
-    doc.setTextColor(100, 100, 100)
-    doc.text(`Invoice: ${invoiceNumber}`, margin, y)
-    y += 7
-    doc.text(`Order: ${orderNumber}`, margin, y)
-    y += 7
-    doc.text(`Date: ${new Date().toLocaleDateString()}`, margin, y)
-    y += 20
+    doc.setTextColor(50, 50, 50)
+    doc.setFont('helvetica', 'normal')
+    doc.text(invoiceNumber, margin + 50, y + 10)
+    doc.text(orderNumber, margin + 50, y + 20)
+    doc.text(new Date().toLocaleDateString(), margin + 50, y + 30)
 
-    // Add success message
-    doc.setFontSize(16)
-    doc.setTextColor(0, 0, 0)
-    doc.text('Order Confirmed', margin, y)
-    y += 10
+    // Reset y
+    y = 100
+
+    // Add customer details section
+    doc.setTextColor(18, 59, 99)
     doc.setFontSize(12)
-    doc.setTextColor(100, 100, 100)
-    doc.text('Thank you for your order. We will contact you shortly to confirm delivery details.', margin, y)
-    y += 20
+    doc.setFont('helvetica', 'bold')
+    doc.text('Bill To:', margin, y)
+    y += 8
+
+    doc.setTextColor(50, 50, 50)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.text(orderData.customer.fullName, margin, y)
+    y += 6
+    doc.text(orderData.customer.phone, margin, y)
+    y += 6
+    if (orderData.customer.email) {
+      doc.text(orderData.customer.email, margin, y)
+      y += 6
+    }
+    doc.text(orderData.customer.deliveryLocation, margin, y)
+    y += 15
+
+    // Add table header
+    doc.setFillColor(18, 59, 99)
+    doc.rect(margin, y, pageWidth - margin * 2, 12, 'F')
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Product', margin + 5, y + 8)
+    doc.text('Size', margin + 60, y + 8)
+    doc.text('Price/Pack', margin + 95, y + 8)
+    doc.text('Packs', margin + 135, y + 8)
+    doc.text('Pieces/Pack', margin + 155, y + 8)
+    doc.text('Total', pageWidth - margin - 5, y + 8, { align: 'right' })
+    y += 12
+
+    // Add items
+    doc.setTextColor(50, 50, 50)
+    doc.setFont('helvetica', 'normal')
+    orderData.items.forEach((item: any) => {
+      if (y > pageHeight - 60) {
+        doc.addPage()
+        y = margin
+        // Add header on new page
+        doc.setFillColor(18, 59, 99)
+        doc.rect(0, 0, pageWidth, 40, 'F')
+        doc.setTextColor(255, 255, 255)
+        doc.setFontSize(28)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Twyford Tiles Kenya', margin, 25)
+        doc.setFontSize(14)
+        doc.setFont('helvetica', 'normal')
+        doc.text('INVOICE (CONTINUED)', pageWidth - margin - 20, 25, { align: 'right' })
+        y = 55
+      }
+
+      // Alternate row background
+      const rowIndex = orderData.items.indexOf(item)
+      if (rowIndex % 2 === 0) {
+        doc.setFillColor(249, 250, 251)
+        doc.rect(margin, y, pageWidth - margin * 2, 10, 'F')
+      }
+
+      doc.text(item.name.substring(0, 35), margin + 5, y + 7)
+      doc.text(item.dimensions, margin + 60, y + 7)
+      doc.text(`KES ${item.pricePerPack.toLocaleString()}`, margin + 95, y + 7)
+      doc.text(item.quantity.toString(), margin + 135, y + 7)
+      doc.text(item.piecesPerPack ? item.piecesPerPack.toString() : 'N/A', margin + 155, y + 7)
+      doc.text(`KES ${item.lineTotal.toLocaleString()}`, pageWidth - margin - 5, y + 7, { align: 'right' })
+      y += 10
+    })
+
+    // Add total section
+    y += 10
+    doc.setDrawColor(18, 59, 99)
+    doc.setLineWidth(1)
+    doc.line(margin, y, pageWidth - margin, y)
+    y += 15
+
+    doc.setTextColor(18, 59, 99)
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Grand Total:', margin, y)
+    doc.text(`KES ${orderData.grandTotal.toLocaleString()}`, pageWidth - margin - 5, y, { align: 'right' })
 
     // Add footer
-    doc.setFontSize(10)
+    y = pageHeight - 40
+    doc.setDrawColor(229, 231, 235)
+    doc.setLineWidth(0.5)
+    doc.line(margin, y, pageWidth - margin, y)
+    y += 10
+
     doc.setTextColor(100, 100, 100)
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.text('Thank you for your order!', margin, y)
+    y += 6
     doc.text('Twyford Tiles Kenya', margin, y)
-    y += 7
+    y += 6
     doc.text('Phone: +254 135 370 940', margin, y)
-    y += 7
+    y += 6
     doc.text('Email: twyfordtilesltd@gmail.com', margin, y)
 
     // Save PDF
@@ -78,49 +201,128 @@ function OrderConfirmationContent() {
     )
   }
 
+  if (loading) {
+    return (
+      <div className="container-page py-12">
+        <p className="text-muted-foreground">Loading order details...</p>
+      </div>
+    )
+  }
+
   return (
     <div className="container-page py-12 md:py-20">
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto max-w-4xl">
         <div className="mb-8 flex justify-center">
           <div className="flex size-20 items-center justify-center rounded-full bg-green-100">
             <CheckCircle className="size-10 text-green-600" />
           </div>
         </div>
 
-        <h1 className="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
+        <h1 className="font-display text-3xl font-medium tracking-tight text-balance text-center md:text-4xl">
           Order Successfully Placed!
         </h1>
 
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground text-center">
           Thank you for your order. We have received your order and will contact you shortly to confirm delivery details.
         </p>
 
-        <div className="mt-8 rounded-lg border bg-card p-6 text-left">
-          <div className="space-y-4">
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Order Number</span>
-              <span className="text-sm font-medium">{orderNumber}</span>
+        {/* Order Summary */}
+        <div className="mt-8 rounded-lg border bg-card p-6">
+          <h2 className="font-display text-xl font-medium mb-4">Order Summary</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Order Number</p>
+              <p className="text-sm font-medium">{orderNumber}</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Invoice Number</span>
-              <span className="text-sm font-medium">{invoiceNumber}</span>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Invoice Number</p>
+              <p className="text-sm font-medium">{invoiceNumber}</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Date</span>
-              <span className="text-sm font-medium">{new Date().toLocaleDateString()}</span>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Customer Name</p>
+              <p className="text-sm font-medium">{orderData?.customer.fullName}</p>
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Total Amount</p>
+              <p className="text-sm font-medium">KES {orderData?.grandTotal.toLocaleString()}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Invoice Preview */}
+        <div className="mt-8 rounded-lg border bg-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-xl font-medium">Invoice</h2>
+            <button
+              onClick={handleDownloadInvoice}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-secondary"
+            >
+              <Download className="size-4" />
+              Download PDF
+            </button>
+          </div>
+
+          <div className="rounded-lg border bg-muted/30 p-6">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center border-b pb-4">
+                <div>
+                  <p className="font-display text-lg font-medium text-primary">Twyford Tiles Kenya</p>
+                  <p className="text-sm text-muted-foreground">Invoice: {invoiceNumber}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-muted-foreground">Date</p>
+                  <p className="text-sm font-medium">{new Date().toLocaleDateString()}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Bill To:</p>
+                <p className="text-sm text-muted-foreground">{orderData?.customer.fullName}</p>
+                <p className="text-sm text-muted-foreground">{orderData?.customer.phone}</p>
+                {orderData?.customer.email && (
+                  <p className="text-sm text-muted-foreground">{orderData.customer.email}</p>
+                )}
+                <p className="text-sm text-muted-foreground">{orderData?.customer.deliveryLocation}</p>
+              </div>
+
+              <div className="mt-4">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-2">Product</th>
+                      <th className="text-left py-2">Size</th>
+                      <th className="text-right py-2">Price/Pack</th>
+                      <th className="text-right py-2">Packs</th>
+                      <th className="text-right py-2">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orderData?.items.map((item: any, index: number) => (
+                      <tr key={index} className="border-b">
+                        <td className="py-2">{item.name}</td>
+                        <td className="py-2">{item.dimensions}</td>
+                        <td className="py-2 text-right">KES {item.pricePerPack.toLocaleString()}</td>
+                        <td className="py-2 text-right">{item.quantity}</td>
+                        <td className="py-2 text-right">KES {item.lineTotal.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="mt-4 pt-4 border-t">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">Grand Total</span>
+                  <span className="font-display text-lg font-bold text-primary">
+                    KES {orderData?.grandTotal.toLocaleString()}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
-          <button
-            onClick={handleDownloadInvoice}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-white transition-colors hover:bg-secondary shadow-lg"
-          >
-            <Download className="size-4" />
-            Download Invoice
-          </button>
-
           <button
             onClick={() => router.push('/shop')}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-primary/30 px-6 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
@@ -152,7 +354,7 @@ function OrderConfirmationContent() {
           </ol>
         </div>
 
-        <div className="mt-8 text-sm text-muted-foreground">
+        <div className="mt-8 text-sm text-muted-foreground text-center">
           <p>If you have any questions, please contact us:</p>
           <p className="mt-2">
             <a href="tel:+254135370940" className="text-primary hover:underline">

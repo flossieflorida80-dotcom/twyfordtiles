@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { jsPDF } from 'jspdf'
 import { products } from '@/lib/products'
+import { saveOrder, type Order } from '@/lib/orders'
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY
@@ -79,7 +80,8 @@ export async function POST(request: NextRequest) {
     })
 
     // Create order data
-    const orderData = {
+    const orderData: Order = {
+      id: orderNumber,
       orderNumber,
       invoiceNumber,
       customer: {
@@ -93,6 +95,9 @@ export async function POST(request: NextRequest) {
       grandTotal,
       createdAt: new Date().toISOString(),
     }
+
+    // Save order to storage
+    await saveOrder(orderData)
 
     // Generate invoice PDF
     const pdfBytes = await generateInvoicePDF(orderData)
@@ -171,6 +176,17 @@ export async function POST(request: NextRequest) {
         // Continue with order creation even if email fails
       }
     }
+
+    // Update order with email status
+    orderData.emailStatus = {
+      businessEmailSent,
+      businessEmailError: businessEmailError ? businessEmailError.message : null,
+      customerEmailSent,
+      customerEmailError: customerEmailError ? customerEmailError.message : null,
+    }
+
+    // Save updated order with email status
+    await saveOrder(orderData)
 
     return NextResponse.json({
       success: true,

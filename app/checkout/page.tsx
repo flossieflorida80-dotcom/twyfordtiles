@@ -47,7 +47,7 @@ export default function CheckoutPage() {
     return null
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
 
@@ -55,6 +55,76 @@ export default function CheckoutPage() {
     if (!formData.fullName.trim() || !formData.phone.trim() || !formData.location.trim()) {
       toast.error('Please fill in all required fields')
       setIsSubmitting(false)
+      return
+    }
+
+    // Validate phone format
+    const phoneRegex = /^\+?[0-9]{10,15}$/
+    if (!phoneRegex.test(formData.phone.replace(/\s/g, ''))) {
+      toast.error('Please enter a valid phone number')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Validate email format if provided
+    if (formData.email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(formData.email)) {
+        toast.error('Please enter a valid email address')
+        setIsSubmitting(false)
+        return
+      }
+    }
+
+    try {
+      // Prepare order items
+      const items = lines.map(line => ({
+        productId: line.product.id,
+        quantity: line.quantity,
+      }))
+
+      // Submit order to API
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: formData.fullName,
+          phone: formData.phone,
+          email: formData.email,
+          deliveryLocation: formData.location,
+          orderNotes: formData.instructions,
+          items,
+        }),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to submit order')
+      }
+
+      // Clear cart
+      clear()
+
+      // Redirect to order confirmation page
+      router.push(`/order-confirmation?orderNumber=${result.orderNumber}&invoiceNumber=${result.invoiceNumber}`)
+    } catch (error) {
+      console.error('Order submission error:', error)
+      toast.error('Failed to submit order. Please try again or contact us via WhatsApp.')
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleInputChange = (field: keyof OrderCustomer, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleWhatsAppOrder = () => {
+    // Validate required fields
+    if (!formData.fullName.trim() || !formData.phone.trim() || !formData.location.trim()) {
+      toast.error('Please fill in all required fields')
       return
     }
 
@@ -69,16 +139,6 @@ export default function CheckoutPage() {
       description: 'Please press Send in WhatsApp to submit your order.',
       duration: 5000,
     })
-
-    setIsSubmitting(false)
-
-    // Optionally clear cart after user confirms
-    // clear()
-    // router.push('/')
-  }
-
-  const handleInputChange = (field: keyof OrderCustomer, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
   return (
@@ -180,18 +240,35 @@ export default function CheckoutPage() {
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-white transition-colors hover:bg-secondary shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  'Preparing order...'
+                  'Processing...'
                 ) : (
                   <>
-                    <WhatsAppIcon className="size-4" />
-                    Send Order on WhatsApp
+                    Place Order
                     <ArrowRight className="size-4" />
                   </>
                 )}
               </button>
 
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">Or</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppOrder}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 px-6 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                <WhatsAppIcon className="size-4" />
+                Order via WhatsApp
+              </button>
+
               <p className="text-center text-sm text-muted-foreground">
-                After clicking, WhatsApp will open with your order details. Please press Send in WhatsApp to submit your order.
+                By placing an order, you agree to our terms and conditions. We will contact you to confirm delivery details.
               </p>
             </form>
           </div>

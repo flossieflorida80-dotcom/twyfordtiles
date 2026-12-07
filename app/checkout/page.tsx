@@ -51,6 +51,9 @@ export default function CheckoutPage() {
     e.preventDefault()
     setIsSubmitting(true)
 
+    console.log('[CHECKOUT] Starting order submission')
+    console.log('[CHECKOUT] Cart state:', { lineCount, itemCount, items: lines.length })
+
     // Validate required fields
     if (!formData.fullName.trim() || !formData.phone.trim() || !formData.location.trim()) {
       toast.error('Please fill in all required fields')
@@ -76,12 +79,22 @@ export default function CheckoutPage() {
       }
     }
 
+    // Validate cart has items
+    if (lines.length === 0) {
+      toast.error('Your cart is empty. Please add products before checkout.')
+      setIsSubmitting(false)
+      router.push('/cart')
+      return
+    }
+
     try {
       // Prepare order items
       const items = lines.map(line => ({
         productId: line.product.id,
         quantity: line.quantity,
       }))
+
+      console.log('[CHECKOUT] Submitting order with items:', items)
 
       // Submit order to API
       const response = await fetch('/api/orders', {
@@ -99,15 +112,18 @@ export default function CheckoutPage() {
         }),
       })
 
+      console.log('[CHECKOUT] API response status:', response.status)
+
       const result = await response.json()
+      console.log('[CHECKOUT] API response:', result)
 
       if (!response.ok) {
         const errorMessage = result.error || result.details || 'Failed to submit order'
-        console.error('Order submission failed:', errorMessage)
+        console.error('[CHECKOUT] Order submission failed:', errorMessage)
         throw new Error(errorMessage)
       }
 
-      console.log('Order submitted successfully:', result.orderNumber)
+      console.log('[CHECKOUT] Order submitted successfully:', result.orderNumber)
 
       // Store order data in localStorage for confirmation page
       localStorage.setItem('lastOrder', JSON.stringify({
@@ -118,16 +134,22 @@ export default function CheckoutPage() {
         emailStatus: result.emailStatus,
       }))
 
-      // Clear cart
+      console.log('[CHECKOUT] Order data saved to localStorage')
+
+      // Clear cart AFTER successful order
       clear()
+      console.log('[CHECKOUT] Cart cleared')
 
       // Redirect to order confirmation page
+      console.log('[CHECKOUT] Redirecting to order confirmation')
       router.push(`/order-confirmation?orderNumber=${result.orderNumber}&invoiceNumber=${result.invoiceNumber}`)
     } catch (error: any) {
-      console.error('Order submission error:', error)
+      console.error('[CHECKOUT] Order submission error:', error)
       const errorMessage = error.message || 'Failed to submit order. Please try again or contact us via WhatsApp.'
       toast.error(errorMessage)
       setIsSubmitting(false)
+      // DO NOT clear cart on error
+      // DO NOT redirect on error
     }
   }
 

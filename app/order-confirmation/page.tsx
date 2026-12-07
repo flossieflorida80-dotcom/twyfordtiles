@@ -17,7 +17,10 @@ function OrderConfirmationContent() {
     const orderNum = searchParams.get('orderNumber')
     const invoiceNum = searchParams.get('invoiceNumber')
 
+    console.log('[ORDER CONFIRMATION] Page loaded with params:', { orderNum, invoiceNum })
+
     if (!orderNum || !invoiceNum) {
+      console.error('[ORDER CONFIRMATION] Missing order parameters, redirecting to home')
       router.push('/')
       return
     }
@@ -28,15 +31,31 @@ function OrderConfirmationContent() {
     // Read order data from localStorage
     try {
       const lastOrder = localStorage.getItem('lastOrder')
+      console.log('[ORDER CONFIRMATION] localStorage lastOrder:', lastOrder ? 'found' : 'not found')
+
       if (lastOrder) {
         const parsedOrder = JSON.parse(lastOrder)
+        console.log('[ORDER CONFIRMATION] Order data loaded:', parsedOrder.orderData)
         setOrderData(parsedOrder.orderData)
-        console.log('Order data loaded from localStorage:', parsedOrder.orderData)
       } else {
-        console.error('No order data found in localStorage')
+        console.error('[ORDER CONFIRMATION] No order data found in localStorage')
+        // Show a message instead of redirecting
+        setOrderData({
+          orderNumber: orderNum,
+          invoiceNumber: invoiceNum,
+          customer: {
+            fullName: 'Order submitted successfully',
+            phone: '',
+            email: '',
+            deliveryLocation: '',
+          },
+          items: [],
+          grandTotal: 0,
+          createdAt: new Date().toISOString(),
+        })
       }
     } catch (error) {
-      console.error('Failed to parse order data from localStorage:', error)
+      console.error('[ORDER CONFIRMATION] Failed to parse order data from localStorage:', error)
     }
 
     setLoading(false)

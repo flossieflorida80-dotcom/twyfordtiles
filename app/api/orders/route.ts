@@ -17,7 +17,14 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    console.log('[ORDER API] Request body received:', { fullName: body.fullName, phone: body.phone, itemCount: body.items?.length })
+    console.log('[ORDER API] Request body received:', {
+      fullName: body.fullName,
+      phone: body.phone,
+      email: body.email,
+      deliveryLocation: body.deliveryLocation,
+      itemCount: body.items?.length,
+      items: body.items,
+    })
 
     const {
       fullName,
@@ -30,9 +37,15 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!fullName || !phone || !deliveryLocation || !items || !Array.isArray(items) || items.length === 0) {
-      console.error('[ORDER API] Validation failed: Missing required fields')
+      console.error('[ORDER API] Validation failed: Missing required fields', {
+        hasFullName: !!fullName,
+        hasPhone: !!phone,
+        hasDeliveryLocation: !!deliveryLocation,
+        hasItems: !!items,
+        itemsLength: items?.length,
+      })
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Missing required fields. Please ensure you have products in your cart.' },
         { status: 400 }
       )
     }

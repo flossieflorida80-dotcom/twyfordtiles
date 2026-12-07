@@ -109,6 +109,15 @@ export default function CheckoutPage() {
 
       console.log('Order submitted successfully:', result.orderNumber)
 
+      // Store order data in localStorage for confirmation page
+      localStorage.setItem('lastOrder', JSON.stringify({
+        orderNumber: result.orderNumber,
+        invoiceNumber: result.invoiceNumber,
+        orderData: result.orderData,
+        invoicePdf: result.invoicePdf,
+        emailStatus: result.emailStatus,
+      }))
+
       // Clear cart
       clear()
 

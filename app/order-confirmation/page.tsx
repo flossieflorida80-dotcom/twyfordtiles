@@ -25,20 +25,20 @@ function OrderConfirmationContent() {
     setOrderNumber(orderNum)
     setInvoiceNumber(invoiceNum)
 
-    // Since we don't have persistent storage, set basic order data from URL params
-    setOrderData({
-      orderNumber: orderNum,
-      invoiceNumber: invoiceNum,
-      customer: {
-        fullName: 'Customer',
-        phone: '',
-        email: '',
-        deliveryLocation: '',
-      },
-      items: [],
-      grandTotal: 0,
-      createdAt: new Date().toISOString(),
-    })
+    // Read order data from localStorage
+    try {
+      const lastOrder = localStorage.getItem('lastOrder')
+      if (lastOrder) {
+        const parsedOrder = JSON.parse(lastOrder)
+        setOrderData(parsedOrder.orderData)
+        console.log('Order data loaded from localStorage:', parsedOrder.orderData)
+      } else {
+        console.error('No order data found in localStorage')
+      }
+    } catch (error) {
+      console.error('Failed to parse order data from localStorage:', error)
+    }
+
     setLoading(false)
   }, [searchParams, router])
 

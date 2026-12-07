@@ -196,6 +196,14 @@ export async function POST(request: NextRequest) {
 
     console.log('[ORDER API] Order submission completed successfully')
 
+    // Log email status
+    console.log('[ORDER API] Email status:', {
+      businessEmailSent,
+      businessEmailError: businessEmailError ? businessEmailError.message : null,
+      customerEmailSent,
+      customerEmailError: customerEmailError ? customerEmailError.message : null,
+    })
+
     return NextResponse.json({
       success: true,
       orderNumber,

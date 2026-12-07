@@ -2,19 +2,22 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { jsPDF } from 'jspdf'
 import { products } from '@/lib/products'
-import { saveOrder, type Order } from '@/lib/orders'
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
-    throw new Error('RESEND_API_KEY is not configured')
+    console.error('RESEND_API_KEY is not configured')
+    return null
   }
   return new Resend(apiKey)
 }
 
 export async function POST(request: NextRequest) {
+  console.log('[ORDER API] Starting order submission')
+
   try {
     const body = await request.json()
+    console.log('[ORDER API] Request body received:', { fullName: body.fullName, phone: body.phone, itemCount: body.items?.length })
 
     const {
       fullName,
@@ -27,6 +30,7 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!fullName || !phone || !deliveryLocation || !items || !Array.isArray(items) || items.length === 0) {
+      console.error('[ORDER API] Validation failed: Missing required fields')
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -36,6 +40,7 @@ export async function POST(request: NextRequest) {
     // Validate phone format (basic validation)
     const phoneRegex = /^\+?[0-9]{10,15}$/
     if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+      console.error('[ORDER API] Validation failed: Invalid phone format')
       return NextResponse.json(
         { error: 'Invalid phone number format' },
         { status: 400 }
@@ -46,6 +51,7 @@ export async function POST(request: NextRequest) {
     if (email) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!emailRegex.test(email)) {
+        console.error('[ORDER API] Validation failed: Invalid email format')
         return NextResponse.json(
           { error: 'Invalid email format' },
           { status: 400 }
@@ -56,12 +62,14 @@ export async function POST(request: NextRequest) {
     // Generate order and invoice numbers
     const orderNumber = `ORD-${Date.now()}`
     const invoiceNumber = `INV-${Date.now()}`
+    console.log('[ORDER API] Generated order numbers:', { orderNumber, invoiceNumber })
 
     // Calculate totals
     let grandTotal = 0
     const orderItems = items.map((item: any) => {
       const product = products.find(p => p.id === item.productId)
       if (!product || !product.price) {
+        console.error('[ORDER API] Product validation failed:', item.productId)
         throw new Error(`Product not found or price not available: ${item.productId}`)
       }
 
@@ -79,9 +87,10 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    console.log('[ORDER API] Order items calculated:', { itemCount: orderItems.length, grandTotal })
+
     // Create order data
-    const orderData: Order = {
-      id: orderNumber,
+    const orderData = {
       orderNumber,
       invoiceNumber,
       customer: {
@@ -96,10 +105,10 @@ export async function POST(request: NextRequest) {
       createdAt: new Date().toISOString(),
     }
 
-    // Save order to storage
-    await saveOrder(orderData)
+    console.log('[ORDER API] Order data created successfully')
 
     // Generate invoice PDF
+    console.log('[ORDER API] Generating invoice PDF')
     const pdfBytes = await generateInvoicePDF(orderData)
 
     // Send order notification email to business with invoice attached
@@ -109,10 +118,14 @@ export async function POST(request: NextRequest) {
 
     try {
       const resend = getResendClient()
+      if (!resend) {
+        throw new Error('Resend client not initialized - check RESEND_API_KEY')
+      }
+
       const fromEmail = process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke'
       const toEmail = process.env.ORDER_RECEIVER_EMAIL || 'twyfordtilesltd@gmail.com'
 
-      console.log('Sending business email from:', fromEmail, 'to:', toEmail)
+      console.log('[ORDER API] Sending business email from:', fromEmail, 'to:', toEmail)
 
       await resend.emails.send({
         from: fromEmail,
@@ -127,11 +140,11 @@ export async function POST(request: NextRequest) {
         ],
       })
       businessEmailSent = true
-      console.log('Business email sent successfully')
+      console.log('[ORDER API] Business email sent successfully')
     } catch (emailError: any) {
       businessEmailError = emailError
-      console.error('Failed to send business email:', emailError)
-      console.error('Error details:', {
+      console.error('[ORDER API] Failed to send business email:', emailError)
+      console.error('[ORDER API] Error details:', {
         message: emailError.message,
         response: emailError.response,
         statusCode: emailError.statusCode,
@@ -147,9 +160,13 @@ export async function POST(request: NextRequest) {
       const customerEmailHtml = generateCustomerEmailHTML(orderData)
       try {
         const resend = getResendClient()
+        if (!resend) {
+          throw new Error('Resend client not initialized')
+        }
+
         const fromEmail = process.env.EMAIL_FROM || 'noreply@twyfordtilesltd.co.ke'
 
-        console.log('Sending customer email from:', fromEmail, 'to:', email)
+        console.log('[ORDER API] Sending customer email from:', fromEmail, 'to:', email)
 
         await resend.emails.send({
           from: fromEmail,
@@ -164,11 +181,11 @@ export async function POST(request: NextRequest) {
           ],
         })
         customerEmailSent = true
-        console.log('Customer email sent successfully')
+        console.log('[ORDER API] Customer email sent successfully')
       } catch (emailError: any) {
         customerEmailError = emailError
-        console.error('Failed to send customer email:', emailError)
-        console.error('Error details:', {
+        console.error('[ORDER API] Failed to send customer email:', emailError)
+        console.error('[ORDER API] Error details:', {
           message: emailError.message,
           response: emailError.response,
           statusCode: emailError.statusCode,
@@ -177,16 +194,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Update order with email status
-    orderData.emailStatus = {
-      businessEmailSent,
-      businessEmailError: businessEmailError ? businessEmailError.message : null,
-      customerEmailSent,
-      customerEmailError: customerEmailError ? customerEmailError.message : null,
-    }
-
-    // Save updated order with email status
-    await saveOrder(orderData)
+    console.log('[ORDER API] Order submission completed successfully')
 
     return NextResponse.json({
       success: true,
@@ -201,10 +209,14 @@ export async function POST(request: NextRequest) {
         customerEmailError: customerEmailError ? customerEmailError.message : null,
       },
     })
-  } catch (error) {
-    console.error('Order submission error:', error)
+  } catch (error: any) {
+    console.error('[ORDER API] Order submission error:', error)
+    console.error('[ORDER API] Error stack:', error.stack)
     return NextResponse.json(
-      { error: 'Failed to process order' },
+      { 
+        error: error.message || 'Failed to process order',
+        details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      },
       { status: 500 }
     )
   }

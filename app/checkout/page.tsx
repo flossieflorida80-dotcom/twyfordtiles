@@ -102,17 +102,22 @@ export default function CheckoutPage() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to submit order')
+        const errorMessage = result.error || result.details || 'Failed to submit order'
+        console.error('Order submission failed:', errorMessage)
+        throw new Error(errorMessage)
       }
+
+      console.log('Order submitted successfully:', result.orderNumber)
 
       // Clear cart
       clear()
 
       // Redirect to order confirmation page
       router.push(`/order-confirmation?orderNumber=${result.orderNumber}&invoiceNumber=${result.invoiceNumber}`)
-    } catch (error) {
+    } catch (error: any) {
       console.error('Order submission error:', error)
-      toast.error('Failed to submit order. Please try again or contact us via WhatsApp.')
+      const errorMessage = error.message || 'Failed to submit order. Please try again or contact us via WhatsApp.'
+      toast.error(errorMessage)
       setIsSubmitting(false)
     }
   }

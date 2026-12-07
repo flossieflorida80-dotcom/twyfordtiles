@@ -25,17 +25,21 @@ function OrderConfirmationContent() {
     setOrderNumber(orderNum)
     setInvoiceNumber(invoiceNum)
 
-    // Fetch order data
-    fetch(`/api/orders/${orderNum}`)
-      .then(res => res.json())
-      .then(data => {
-        setOrderData(data)
-        setLoading(false)
-      })
-      .catch(err => {
-        console.error('Failed to fetch order:', err)
-        setLoading(false)
-      })
+    // Since we don't have persistent storage, set basic order data from URL params
+    setOrderData({
+      orderNumber: orderNum,
+      invoiceNumber: invoiceNum,
+      customer: {
+        fullName: 'Customer',
+        phone: '',
+        email: '',
+        deliveryLocation: '',
+      },
+      items: [],
+      grandTotal: 0,
+      createdAt: new Date().toISOString(),
+    })
+    setLoading(false)
   }, [searchParams, router])
 
   const handleDownloadInvoice = () => {

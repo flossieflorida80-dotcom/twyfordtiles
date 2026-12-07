@@ -6,14 +6,28 @@ import { products } from '@/lib/products'
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
-    console.error('RESEND_API_KEY is not configured')
+    console.error('[ORDER API] RESEND_API_KEY is not configured')
     return null
   }
   return new Resend(apiKey)
 }
 
+function getSiteUrl(request: NextRequest): string {
+  // Use NEXT_PUBLIC_SITE_URL if set and not localhost
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  if (siteUrl && !siteUrl.includes('localhost')) {
+    return siteUrl
+  }
+  // Fallback to request URL
+  const url = request.nextUrl.clone()
+  return `${url.protocol}//${url.host}`
+}
+
 export async function POST(request: NextRequest) {
+  console.log('[ORDER API] ==================================')
   console.log('[ORDER API] Starting order submission')
+  const siteUrl = getSiteUrl(request)
+  console.log('[ORDER API] Site URL:', siteUrl)
 
   try {
     const body = await request.json()
@@ -123,11 +137,13 @@ export async function POST(request: NextRequest) {
     // Generate invoice PDF
     console.log('[ORDER API] Generating invoice PDF')
     const pdfBytes = await generateInvoicePDF(orderData)
+    console.log('[ORDER API] Invoice PDF generated successfully')
 
     // Send order notification email to business with invoice attached
-    const businessEmailHtml = generateBusinessEmailHTML(orderData)
+    const businessEmailHtml = generateBusinessEmailHTML(orderData, siteUrl)
     let businessEmailSent = false
     let businessEmailError = null
+    let businessEmailMessageId = null
 
     try {
       const resend = getResendClient()
@@ -140,7 +156,7 @@ export async function POST(request: NextRequest) {
 
       console.log('[ORDER API] Sending business email from:', fromEmail, 'to:', toEmail)
 
-      await resend.emails.send({
+      const emailResult = await resend.emails.send({
         from: fromEmail,
         to: toEmail,
         subject: `New Twyford Tiles Order — ${orderNumber}`,
@@ -153,7 +169,8 @@ export async function POST(request: NextRequest) {
         ],
       })
       businessEmailSent = true
-      console.log('[ORDER API] Business email sent successfully')
+      businessEmailMessageId = emailResult?.id
+      console.log('[ORDER API] Business email sent successfully, Message ID:', businessEmailMessageId)
     } catch (emailError: any) {
       businessEmailError = emailError
       console.error('[ORDER API] Failed to send business email:', emailError)
@@ -168,9 +185,10 @@ export async function POST(request: NextRequest) {
     // Send confirmation email to customer if email provided
     let customerEmailSent = false
     let customerEmailError = null
+    let customerEmailMessageId = null
 
     if (email) {
-      const customerEmailHtml = generateCustomerEmailHTML(orderData)
+      const customerEmailHtml = generateCustomerEmailHTML(orderData, siteUrl)
       try {
         const resend = getResendClient()
         if (!resend) {
@@ -181,7 +199,7 @@ export async function POST(request: NextRequest) {
 
         console.log('[ORDER API] Sending customer email from:', fromEmail, 'to:', email)
 
-        await resend.emails.send({
+        const emailResult = await resend.emails.send({
           from: fromEmail,
           to: email,
           subject: `Order Confirmation — ${orderNumber}`,
@@ -194,7 +212,8 @@ export async function POST(request: NextRequest) {
           ],
         })
         customerEmailSent = true
-        console.log('[ORDER API] Customer email sent successfully')
+        customerEmailMessageId = emailResult?.id
+        console.log('[ORDER API] Customer email sent successfully, Message ID:', customerEmailMessageId)
       } catch (emailError: any) {
         customerEmailError = emailError
         console.error('[ORDER API] Failed to send customer email:', emailError)
@@ -212,8 +231,10 @@ export async function POST(request: NextRequest) {
     // Log email status
     console.log('[ORDER API] Email status:', {
       businessEmailSent,
+      businessEmailMessageId,
       businessEmailError: businessEmailError ? businessEmailError.message : null,
       customerEmailSent,
+      customerEmailMessageId,
       customerEmailError: customerEmailError ? customerEmailError.message : null,
     })
 
@@ -225,8 +246,10 @@ export async function POST(request: NextRequest) {
       invoicePdf: pdfBytes.toString('base64'),
       emailStatus: {
         businessEmailSent,
+        businessEmailMessageId,
         businessEmailError: businessEmailError ? businessEmailError.message : null,
         customerEmailSent,
+        customerEmailMessageId,
         customerEmailError: customerEmailError ? customerEmailError.message : null,
       },
     })
@@ -397,7 +420,7 @@ function generateInvoicePDF(orderData: any): Promise<Uint8Array> {
   })
 }
 
-function generateBusinessEmailHTML(orderData: any): string {
+function generateBusinessEmailHTML(orderData: any, siteUrl: string): string {
   const itemsTable = orderData.items.map((item: any) => `
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${item.name}</td>
@@ -424,6 +447,7 @@ function generateBusinessEmailHTML(orderData: any): string {
         .table td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
         .total { font-size: 18px; font-weight: bold; text-align: right; margin-top: 20px; }
         .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .button { display: inline-block; padding: 12px 24px; background: #123B63; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }
       </style>
     </head>
     <body>
@@ -476,7 +500,7 @@ function generateBusinessEmailHTML(orderData: any): string {
   `
 }
 
-function generateCustomerEmailHTML(orderData: any): string {
+function generateCustomerEmailHTML(orderData: any, siteUrl: string): string {
   const itemsTable = orderData.items.map((item: any) => `
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${item.name}</td>
@@ -544,10 +568,15 @@ function generateCustomerEmailHTML(orderData: any): string {
 
           <p>We will contact you at ${orderData.customer.phone} to confirm delivery details.</p>
 
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${siteUrl}" class="button">Visit Our Website</a>
+          </div>
+
           <div class="footer">
             <p>Twyford Tiles Kenya</p>
             <p>Phone: +254 135 370 940 | Email: twyfordtilesltd@gmail.com</p>
             <p>Your invoice is attached to this email.</p>
+            <p><a href="${siteUrl}">${siteUrl}</a></p>
           </div>
         </div>
       </div>

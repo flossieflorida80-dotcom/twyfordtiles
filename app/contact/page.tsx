@@ -103,6 +103,60 @@ export default function ContactPage() {
             </div>
           </div>
 
+          {/* Location Map */}
+          <div className="space-y-8">
+            <div>
+              <h2 className="font-display text-2xl font-medium">Our Location</h2>
+              <p className="mt-2 text-muted-foreground">
+                Visit our showroom or get directions to our location.
+              </p>
+            </div>
+
+            {siteConfig.contact.googleMapsEmbedUrl ? (
+              <div className="rounded-lg border overflow-hidden">
+                <iframe
+                  src={siteConfig.contact.googleMapsEmbedUrl}
+                  width="100%"
+                  height="300"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Twyford Tiles Kenya Location"
+                />
+              </div>
+            ) : (
+              <div className="rounded-lg border bg-muted/30 p-8 text-center">
+                <MapPin className="mx-auto size-12 text-muted-foreground" />
+                <p className="mt-4 text-muted-foreground">
+                  Our showroom location will be displayed here soon.
+                </p>
+                {siteConfig.contact.googleMapsUrl && (
+                  <a
+                    href={siteConfig.contact.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    Get Directions
+                  </a>
+                )}
+              </div>
+            )}
+
+            {siteConfig.contact.googleMapsUrl && (
+              <a
+                href={siteConfig.contact.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-primary/30 px-6 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                <MapPin className="size-4" />
+                Get Directions on Google Maps
+              </a>
+            )}
+          </div>
+
           {/* Quick Actions */}
           <div className="space-y-8">
             <div>

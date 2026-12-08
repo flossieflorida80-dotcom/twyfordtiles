@@ -27,9 +27,12 @@ export function AddToCartButton({
     add(product.id, quantity, product.finish)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1600)
-    toast.success(`${product.name} added to cart`, {
-      description: `${quantity} ${quantity === 1 ? 'box' : 'boxes'}${product.price == null ? ' · price on request' : ''}`,
-      action: { label: 'View cart', onClick: () => router.push('/cart') },
+    toast.success('Product added to your cart successfully!', {
+      description: `${quantity} ${quantity === 1 ? 'box' : 'boxes'} of ${product.name}${product.price == null ? ' · price on request' : ''}`,
+      action: {
+        label: 'View Cart',
+        onClick: () => router.push('/cart'),
+      },
     })
   }
 

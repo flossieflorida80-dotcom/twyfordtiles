@@ -38,7 +38,8 @@ export const siteConfig = {
     /** Not published — to be supplied by Twyford */
     postalAddress: null as string | null,
     showroomAddress: null as string | null,
-    googleMapsUrl: null as string | null,
+    /** Google Maps - configure these with actual business location */
+    googleMapsUrl: 'https://maps.google.com/?q=Twyford+Tiles+Kenya',
     googleMapsEmbedUrl: null as string | null,
   },
   hours: {

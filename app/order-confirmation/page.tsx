@@ -242,12 +242,19 @@ function OrderConfirmationContent() {
         </div>
 
         <h1 className="font-display text-3xl font-medium tracking-tight text-balance text-center md:text-4xl">
-          Order Successfully Placed!
+          Your Order Has Been Placed Successfully!
         </h1>
 
         <p className="mt-4 text-base leading-relaxed text-muted-foreground text-center">
-          Thank you for your order. We have received your order and will contact you shortly to confirm delivery details.
+          Thank you for shopping with Twyford Tiles Kenya. Please check your email to confirm and review your order invoice.
         </p>
+
+        {/* Email Notification */}
+        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-center">
+          <p className="text-sm font-medium text-blue-900">
+            Your invoice has been sent to your email address. Please check your inbox and spam folder.
+          </p>
+        </div>
 
         {/* Order Summary */}
         <div className="mt-8 rounded-lg border bg-card p-6">
@@ -266,8 +273,20 @@ function OrderConfirmationContent() {
               <p className="text-sm font-medium">{orderData?.customer.fullName}</p>
             </div>
             <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Order Date</p>
+              <p className="text-sm font-medium">{orderData?.createdAt ? new Date(orderData.createdAt).toLocaleDateString() : new Date().toLocaleDateString()}</p>
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Phone Number</p>
+              <p className="text-sm font-medium">{orderData?.customer.phone}</p>
+            </div>
+            <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Total Amount</p>
               <p className="text-sm font-medium">KES {orderData?.grandTotal.toLocaleString()}</p>
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <p className="text-sm text-muted-foreground">Delivery Location</p>
+              <p className="text-sm font-medium">{orderData?.customer.deliveryLocation}</p>
             </div>
           </div>
         </div>
@@ -353,6 +372,42 @@ function OrderConfirmationContent() {
             <ShoppingBag className="size-4" />
             Continue Shopping
           </button>
+        </div>
+
+        <div className="mt-12 rounded-lg border bg-muted/60 p-6 text-left">
+          <h3 className="font-display text-sm font-medium">What happens next?</h3>
+          <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li className="flex gap-2">
+              <span className="font-medium text-foreground">1.</span>
+              Our team confirms product availability
+            </li>
+            <li className="flex gap-2">
+              <span className="font-medium text-foreground">2.</span>
+              We contact you to confirm delivery details
+            </li>
+            <li className="flex gap-2">
+              <span className="font-medium text-foreground">3.</span>
+              Delivery charges are confirmed
+            </li>
+            <li className="flex gap-2">
+              <span className="font-medium text-foreground">4.</span>
+              Arrange payment and delivery
+            </li>
+          </ol>
+        </div>
+
+        <div className="mt-8 text-sm text-muted-foreground text-center">
+          <p>If you have any questions, please contact us:</p>
+          <p className="mt-2">
+            <a href="tel:+254135370940" className="text-primary hover:underline">
+              Phone: +254 135 370 940
+            </a>
+          </p>
+          <p>
+            <a href="mailto:twyfordtilesltd@gmail.com" className="text-primary hover:underline">
+              Email: twyfordtilesltd@gmail.com
+            </a>
+          </p>
         </div>
 
         <div className="mt-12 rounded-lg border bg-muted/60 p-6 text-left">

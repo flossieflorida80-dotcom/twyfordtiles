@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CheckCircle, X } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon'
 import { useCart } from '@/lib/cart'
 import { formatKES } from '@/lib/format'
@@ -18,6 +18,8 @@ export default function CheckoutPage() {
   const router = useRouter()
   const { lines, subtotal, itemCount, lineCount, hydrated, clear } = useCart()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const [orderResult, setOrderResult] = useState<any>(null)
   const [formData, setFormData] = useState<OrderCustomer>({
     fullName: '',
     phone: '',
@@ -140,9 +142,10 @@ export default function CheckoutPage() {
       clear()
       console.log('[CHECKOUT] Cart cleared')
 
-      // Redirect to order confirmation page
-      console.log('[CHECKOUT] Redirecting to order confirmation')
-      router.push(`/order-confirmation?orderNumber=${result.orderNumber}&invoiceNumber=${result.invoiceNumber}`)
+      // Show success popup
+      setOrderResult(result)
+      setShowSuccessPopup(true)
+      setIsSubmitting(false)
     } catch (error: any) {
       console.error('[CHECKOUT] Order submission error:', error)
       const errorMessage = error.message || 'Failed to submit order. Please try again or contact us via WhatsApp.'
@@ -150,6 +153,14 @@ export default function CheckoutPage() {
       setIsSubmitting(false)
       // DO NOT clear cart on error
       // DO NOT redirect on error
+    }
+  }
+
+  const handlePopupClose = () => {
+    setShowSuccessPopup(false)
+    // Redirect to order confirmation page after closing popup
+    if (orderResult) {
+      router.push(`/order-confirmation?orderNumber=${orderResult.orderNumber}&invoiceNumber=${orderResult.invoiceNumber}`)
     }
   }
 
@@ -382,6 +393,59 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {/* Success Popup */}
+      {showSuccessPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-xl">
+            <div className="flex justify-between items-start mb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex size-12 items-center justify-center rounded-full bg-green-100">
+                  <CheckCircle className="size-6 text-green-600" />
+                </div>
+                <h3 className="font-display text-xl font-medium">ORDER RECEIVED SUCCESSFULLY!</h3>
+              </div>
+              <button
+                onClick={handlePopupClose}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                Thank you for shopping with Twyford Tiles Kenya. Your order has been received successfully. Please check the email address you provided during checkout for your order invoice.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Please also check your spam or junk folder if the invoice is not in your inbox.
+              </p>
+
+              {orderResult?.emailStatus && (
+                <div className="rounded-md bg-muted/50 p-3 text-sm">
+                  {orderResult.emailStatus.businessEmailSent ? (
+                    <p className="text-green-700 dark:text-green-400">
+                      ✓ Order notification sent to business
+                    </p>
+                  ) : (
+                    <p className="text-amber-700 dark:text-amber-400">
+                      ⚠ Email delivery delayed. Please contact us if you don't receive your invoice.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <button
+                onClick={handlePopupClose}
+                className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-white transition-colors hover:bg-secondary"
+              >
+                Continue Shopping
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

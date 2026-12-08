@@ -6,7 +6,7 @@
  * website and must be confirmed by the business before they are shown.
  */
 
-const FALLBACK_WHATSAPP_NUMBER = '254135370940'
+const FALLBACK_WHATSAPP_NUMBER = '254786465811'
 
 function normaliseWhatsAppNumber(value: string | undefined) {
   const digits = (value ?? '').replace(/\D/g, '')
@@ -30,10 +30,10 @@ export const siteConfig = {
     'Porcelain and ceramic floor and wall tiles in Kenya. Browse sizes and box prices, add tiles to your cart and order directly on WhatsApp with nationwide delivery.',
   url: SITE_URL,
   contact: {
-    /** Published on twyfordtilesltd.co.ke */
-    phoneDisplay: '+254 135 370 940',
-    phoneHref: 'tel:+254135370940',
-    whatsappDisplay: '+254 135 370 940',
+    /** Business contact */
+    phoneDisplay: '+254 786 465 811',
+    phoneHref: 'tel:+254786465811',
+    whatsappDisplay: '+254 786 465 811',
     email: 'twyfordtilesltd@gmail.com',
     /** Business location */
     postalAddress: 'Isinya, Kajiado County, Kenya',

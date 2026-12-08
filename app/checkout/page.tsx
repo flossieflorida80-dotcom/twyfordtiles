@@ -19,6 +19,7 @@ export default function CheckoutPage() {
   const { lines, subtotal, itemCount, lineCount, hydrated, clear } = useCart()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const [orderJustSubmitted, setOrderJustSubmitted] = useState(false)
   const [orderResult, setOrderResult] = useState<any>(null)
   const [formData, setFormData] = useState<OrderCustomer>({
     fullName: '',
@@ -44,7 +45,8 @@ export default function CheckoutPage() {
     )
   }
 
-  if (lineCount === 0) {
+  // Only redirect to cart if cart is empty AND no order was just submitted
+  if (lineCount === 0 && !orderJustSubmitted) {
     router.push('/cart')
     return null
   }
@@ -141,6 +143,9 @@ export default function CheckoutPage() {
       // Clear cart AFTER successful order
       clear()
       console.log('[CHECKOUT] Cart cleared')
+
+      // Mark that order was just submitted to prevent empty cart redirect
+      setOrderJustSubmitted(true)
 
       // Show success popup
       setOrderResult(result)

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Mail, Phone, Clock, Truck } from 'lucide-react'
+import { Mail, Phone, Clock, Truck, MapPin } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon'
 import { Logo } from './logo'
 import { categories } from '@/lib/categories'
@@ -106,6 +106,19 @@ export function SiteFooter() {
               <Truck className="mt-0.5 size-4 text-bronze" aria-hidden="true" />
               <span className="text-white/85">{siteConfig.delivery.display}</span>
             </li>
+            {siteConfig.contact.googleMapsUrl && (
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-4 text-bronze" aria-hidden="true" />
+                <a
+                  href={siteConfig.contact.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/85 hover:text-white"
+                >
+                  Get Directions
+                </a>
+              </li>
+            )}
           </ul>
           {social.length > 0 && (
             <ul className="flex gap-4 text-sm">

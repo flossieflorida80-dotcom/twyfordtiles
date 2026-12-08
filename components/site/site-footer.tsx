@@ -106,11 +106,11 @@ export function SiteFooter() {
               <Truck className="mt-0.5 size-4 text-bronze" aria-hidden="true" />
               <span className="text-white/85">{siteConfig.delivery.display}</span>
             </li>
-            {siteConfig.contact.googleMapsUrl && (
+            {siteConfig.contact.googleMapsDirectionsUrl && (
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 text-bronze" aria-hidden="true" />
                 <a
-                  href={siteConfig.contact.googleMapsUrl}
+                  href={siteConfig.contact.googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white/85 hover:text-white"

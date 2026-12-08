@@ -35,12 +35,13 @@ export const siteConfig = {
     phoneHref: 'tel:+254135370940',
     whatsappDisplay: '+254 135 370 940',
     email: 'twyfordtilesltd@gmail.com',
-    /** Not published — to be supplied by Twyford */
-    postalAddress: null as string | null,
-    showroomAddress: null as string | null,
-    /** Google Maps - configure these with actual business location */
-    googleMapsUrl: 'https://maps.google.com/?q=Twyford+Tiles+Kenya',
-    googleMapsEmbedUrl: null as string | null,
+    /** Business location */
+    postalAddress: 'Isinya, Kajiado County, Kenya',
+    showroomAddress: 'Isinya, Kajiado County, Kenya',
+    /** Google Maps - Isinya, Kajiado County, Kenya */
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Isinya%2C+Kajiado+County%2C+Kenya',
+    googleMapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Isinya%2C+Kajiado+County%2C+Kenya',
+    googleMapsEmbedUrl: 'https://maps.google.com/maps?q=Isinya,+Kajiado+County,+Kenya&t=&z=13&ie=UTF8&iwloc=&output=embed',
   },
   hours: {
     /** Published on twyfordtilesltd.co.ke */

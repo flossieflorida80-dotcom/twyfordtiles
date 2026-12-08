@@ -112,17 +112,29 @@ export default function ContactPage() {
               </p>
             </div>
 
+            {siteConfig.contact.showroomAddress && (
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-1 size-5 text-bronze" aria-hidden="true" />
+                <div>
+                  <h3 className="font-medium">Address</h3>
+                  <p className="mt-1 text-muted-foreground">
+                    {siteConfig.contact.showroomAddress}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {siteConfig.contact.googleMapsEmbedUrl ? (
               <div className="rounded-lg border overflow-hidden">
                 <iframe
                   src={siteConfig.contact.googleMapsEmbedUrl}
                   width="100%"
-                  height="300"
+                  height="400"
                   style={{ border: 0 }}
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Twyford Tiles Kenya Location"
+                  title="Twyford Tiles Kenya Location - Isinya, Kajiado County"
                 />
               </div>
             ) : (
@@ -131,28 +143,18 @@ export default function ContactPage() {
                 <p className="mt-4 text-muted-foreground">
                   Our showroom location will be displayed here soon.
                 </p>
-                {siteConfig.contact.googleMapsUrl && (
-                  <a
-                    href={siteConfig.contact.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                  >
-                    Get Directions
-                  </a>
-                )}
               </div>
             )}
 
-            {siteConfig.contact.googleMapsUrl && (
+            {siteConfig.contact.googleMapsDirectionsUrl && (
               <a
-                href={siteConfig.contact.googleMapsUrl}
+                href={siteConfig.contact.googleMapsDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-primary/30 px-6 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <MapPin className="size-4" />
-                Get Directions on Google Maps
+                Get Directions
               </a>
             )}
           </div>

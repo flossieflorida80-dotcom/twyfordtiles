@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Award, Shield, Truck, Users } from 'lucide-react'
+import { Award, Shield, Truck, Users, Square } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { siteConfig } from '@/lib/site-config'
 
@@ -41,6 +41,49 @@ export default function AboutPage() {
         title="Your Trusted Tile Partner in Kenya"
         breadcrumbs={[{ name: 'About', href: '/about' }]}
       />
+
+      {/* Our Story Section */}
+      <section className="bg-foreground text-background py-16 md:py-24">
+        <div className="container-page">
+          <div className="mx-auto max-w-4xl">
+            {/* Section Label */}
+            <p className="eyebrow text-yellow-400">OUR STORY</p>
+
+            {/* Main Headline */}
+            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-balance md:text-5xl lg:text-6xl">
+              <span className="text-white">TRUSTED TILES.</span>{' '}
+              <span className="text-yellow-400">LOCAL SERVICE.</span>
+            </h1>
+
+            {/* Description */}
+            <p className="mt-8 text-lg leading-relaxed text-white/90 md:text-xl">
+              Twyford Tiles is your trusted supplier of premium quality tiles in Isinya, Kajiado County. We supply authentic Twyford tiles through Keda Ceramic, bringing world-class design and durability to your residential and commercial spaces. Our team is committed to serving contractors, developers, and homeowners across Kajiado and surrounding areas with quality products and reliable service.
+            </p>
+
+            {/* Trust Highlights */}
+            <div className="mt-12 grid gap-6 sm:grid-cols-3">
+              <div className="flex items-center gap-4">
+                <div className="flex size-8 items-center justify-center">
+                  <Square className="size-6 text-red-500" fill="currentColor" />
+                </div>
+                <span className="text-base font-medium text-white/90">AUTHENTIC TWYFORD TILES</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex size-8 items-center justify-center">
+                  <Square className="size-6 text-red-500" fill="currentColor" />
+                </div>
+                <span className="text-base font-medium text-white/90">KEDA CERAMIC SUPPLIER</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex size-8 items-center justify-center">
+                  <Square className="size-6 text-red-500" fill="currentColor" />
+                </div>
+                <span className="text-base font-medium text-white/90">KENYA & EAST AFRICA DELIVERY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="container-page py-8 md:py-12">
         {/* Introduction */}

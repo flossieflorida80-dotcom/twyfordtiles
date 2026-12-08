@@ -88,9 +88,16 @@ export function SiteFooter() {
           <ul className="flex flex-col gap-4 text-sm">
             <li className="flex items-start gap-3">
               <Phone className="mt-0.5 size-4 text-bronze" aria-hidden="true" />
-              <a href={siteConfig.contact.phoneHref} className="text-white/85 hover:text-white">
-                {siteConfig.contact.phoneDisplay}
-              </a>
+              <div className="flex flex-col">
+                <a href={siteConfig.contact.phoneHref} className="text-white/85 hover:text-white">
+                  {siteConfig.contact.phoneDisplay}
+                </a>
+                {siteConfig.contact.phoneDisplay2 && (
+                  <a href={siteConfig.contact.phoneHref2} className="text-white/85 hover:text-white">
+                    {siteConfig.contact.phoneDisplay2}
+                  </a>
+                )}
+              </div>
             </li>
             <li className="flex items-start gap-3">
               <Mail className="mt-0.5 size-4 text-bronze" aria-hidden="true" />

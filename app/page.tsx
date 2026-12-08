@@ -75,7 +75,7 @@ export default function Page() {
                 className="inline-flex h-11 md:h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 md:px-8 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
               >
                 <Phone className="size-4" aria-hidden="true" />
-                Call Us
+                {siteConfig.contact.phoneDisplay}
               </a>
             </div>
           </div>

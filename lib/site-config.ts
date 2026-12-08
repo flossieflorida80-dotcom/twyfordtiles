@@ -32,7 +32,9 @@ export const siteConfig = {
   contact: {
     /** Business contact */
     phoneDisplay: '+254 786 465 811',
+    phoneDisplay2: '+254 135 370 940',
     phoneHref: 'tel:+254786465811',
+    phoneHref2: 'tel:+254135370940',
     whatsappDisplay: '+254 786 465 811',
     email: 'twyfordtilesltd@gmail.com',
     /** Business location */
